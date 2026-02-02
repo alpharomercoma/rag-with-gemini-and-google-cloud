@@ -1,0 +1,73 @@
+# =============================================================================
+# Terraform Variables Example
+# =============================================================================
+# Copy this file to terraform.tfvars and fill in your values.
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# Required Configuration
+# -----------------------------------------------------------------------------
+project_id = "your-gcp-project-id"
+
+# -----------------------------------------------------------------------------
+# Optional Configuration (defaults shown)
+# -----------------------------------------------------------------------------
+region               = "asia-southeast1"
+resource_name_prefix = "rag-with-gemini-and-google-cloud"
+
+# -----------------------------------------------------------------------------
+# VPC Configuration
+# -----------------------------------------------------------------------------
+create_vpc        = true
+# existing_vpc_name = "my-existing-vpc"  # Use if create_vpc = false
+
+# -----------------------------------------------------------------------------
+# Cloud SQL Configuration
+# -----------------------------------------------------------------------------
+enable_cloudsql           = true
+cloudsql_database_version = "POSTGRES_17"
+cloudsql_tier             = "db-custom-1-3840"  # 1 vCPU, 3.75 GB RAM
+cloudsql_disk_size        = 10
+cloudsql_disk_type        = "PD_SSD"
+cloudsql_availability_type = "ZONAL"
+cloudsql_database_name    = "rag_embeddings"
+cloudsql_user_name        = "rag_user"
+# cloudsql_user_password  = "your-secure-password"  # Leave empty to auto-generate
+
+# -----------------------------------------------------------------------------
+# AlloyDB Configuration
+# -----------------------------------------------------------------------------
+enable_alloydb           = true
+alloydb_database_version = "POSTGRES_16"
+alloydb_cpu_count        = 2
+alloydb_enable_public_ip = true
+alloydb_require_ssl      = true
+alloydb_initial_user     = "postgres"
+# alloydb_initial_password = "your-secure-password"  # Leave empty to auto-generate
+
+# -----------------------------------------------------------------------------
+# Vertex AI Vector Search Configuration
+# -----------------------------------------------------------------------------
+enable_vector_search                       = true
+vector_search_dimensions                   = 3072  # For Gemini text-embedding-005
+vector_search_approximate_neighbors_count  = 10
+vector_search_distance_measure_type        = "DOT_PRODUCT_DISTANCE"
+vector_search_shard_size                   = "SHARD_SIZE_MEDIUM"
+vector_search_index_update_method          = "STREAM_UPDATE"
+vector_search_leaf_node_embedding_count    = 1000
+vector_search_leaf_nodes_to_search_percent = 10
+vector_search_public_endpoint              = true
+
+# -----------------------------------------------------------------------------
+# Authorized Networks (optional - for public IP access)
+# -----------------------------------------------------------------------------
+# authorized_networks = [
+#   {
+#     name  = "office"
+#     value = "203.0.113.0/24"
+#   },
+#   {
+#     name  = "home"
+#     value = "198.51.100.1/32"
+#   }
+# ]

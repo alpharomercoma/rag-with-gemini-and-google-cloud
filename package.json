@@ -1,0 +1,23 @@
+{
+  "name": "rag-with-gemini-and-google-cloud",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "cloudsql": "tsx 1-rag/cloudsql.ts",
+    "alloydb": "tsx 1-rag/alloydb.ts",
+    "vector-search": "tsx 1-rag/vector-search.ts"
+  },
+  "dependencies": {
+    "@google/genai": "^1.39.0",
+    "dotenv": "^16.4.7",
+    "google-auth-library": "^9.15.1",
+    "pg": "^8.13.1",
+    "pgvector": "^0.2.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.6",
+    "@types/pg": "^8.11.10",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.3"
+  }
+}
