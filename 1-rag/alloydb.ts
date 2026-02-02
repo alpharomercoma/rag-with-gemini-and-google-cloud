@@ -3,13 +3,11 @@
  */
 
 import 'dotenv/config';
-import { PgVectorStore, RAG } from '../lib/index.js';
-import { sampleDocuments, testQuestions, negativeTestQuestions } from '../lib/sample-data.js';
+import { PgVectorStore, RAG, createTestRunner } from '../lib/index.js';
 
 async function main() {
   console.log('\n=== RAG with AlloyDB + pgvector ===\n');
 
-  // Create store (AlloyDB uses same pgvector interface)
   const store = new PgVectorStore(
     {
       host: process.env.ALLOYDB_HOST ?? '',
@@ -23,40 +21,21 @@ async function main() {
   );
 
   try {
-    // Initialize
     console.log('Initializing database...');
     await store.init();
 
-    // Create RAG
     const rag = new RAG(store);
+    const runner = createTestRunner({
+      positiveCount: 3,
+      negativeCount: 2,
+      verbose: true,
+      showAgentDetails: false,
+    });
 
-    // Ingest
-    console.log('\nIngesting documents...');
-    await rag.ingest(sampleDocuments);
-
-    // Query with random subset of test questions (fictional data the model can't know)
-    const shuffledPositive = [...testQuestions].sort(() => Math.random() - 0.5);
-    const shuffledNegative = [...negativeTestQuestions].sort(() => Math.random() - 0.5);
-    const positiveQuestions = shuffledPositive.slice(0, 3);
-    const negativeQuestions = shuffledNegative.slice(0, 2);
-
-    console.log('\n--- RAG Queries (Should Find Answers) ---\n');
-
-    for (const q of positiveQuestions) {
-      console.log(`Q: ${q}`);
-      const { answer, sources } = await rag.query(q);
-      console.log(`A: ${answer}`);
-      console.log(`Sources: ${sources.map((s) => `${s.chunk.documentId} (${(s.score * 100).toFixed(1)}%)`).join(', ')}\n`);
-    }
-
-    console.log('--- RAG Queries (Should Say "I Don\'t Know") ---\n');
-
-    for (const q of negativeQuestions) {
-      console.log(`Q: ${q}`);
-      const { answer, sources } = await rag.query(q);
-      console.log(`A: ${answer}`);
-      console.log(`Sources: ${sources.map((s) => `${s.chunk.documentId} (${(s.score * 100).toFixed(1)}%)`).join(', ')}\n`);
-    }
+    await runner.run(rag, 'Basic RAG (AlloyDB)', {
+      ingestRag: rag,
+      skipIngest: false,
+    });
 
     console.log(`Total chunks: ${await store.count()}`);
   } finally {

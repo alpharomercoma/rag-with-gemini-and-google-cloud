@@ -5,7 +5,10 @@
   "scripts": {
     "cloudsql": "tsx 1-rag/cloudsql.ts",
     "alloydb": "tsx 1-rag/alloydb.ts",
-    "vector-search": "tsx 1-rag/vector-search.ts"
+    "vector-search": "tsx 1-rag/vector-search.ts",
+    "agentic:cloudsql": "tsx 2-agentic-rag/cloudsql.ts",
+    "agentic:alloydb": "tsx 2-agentic-rag/alloydb.ts",
+    "agentic:comparison": "tsx 2-agentic-rag/comparison.ts"
   },
   "dependencies": {
     "@google/genai": "^1.39.0",
