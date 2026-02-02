@@ -30,6 +30,7 @@ cloudsql_tier             = "db-custom-1-3840"  # 1 vCPU, 3.75 GB RAM
 cloudsql_disk_size        = 10
 cloudsql_disk_type        = "PD_SSD"
 cloudsql_availability_type = "ZONAL"
+cloudsql_enable_public_ip = true
 cloudsql_database_name    = "rag_embeddings"
 cloudsql_user_name        = "rag_user"
 # cloudsql_user_password  = "your-secure-password"  # Leave empty to auto-generate

@@ -3,7 +3,8 @@
 # =============================================================================
 # This file creates a Cloud SQL PostgreSQL instance configured for RAG with:
 # - pgvector extension for vector similarity search
-# - Private IP connectivity via Private Services Access
+# - Public IP enabled for easy access during POC (configurable)
+# - SSL encryption required
 # - Enterprise edition for production workloads
 # =============================================================================
 
@@ -48,11 +49,20 @@ resource "google_sql_database_instance" "postgres" {
     disk_type       = var.cloudsql_disk_type
     disk_autoresize = true
 
-    # IP Configuration - Private IP only
+    # IP Configuration - Public or Private IP
     ip_configuration {
-      ipv4_enabled                                  = false
+      ipv4_enabled                                  = var.cloudsql_enable_public_ip
       private_network                               = local.vpc_id
       enable_private_path_for_google_cloud_services = true
+
+      # Authorized networks for public IP access
+      dynamic "authorized_networks" {
+        for_each = var.cloudsql_enable_public_ip ? var.authorized_networks : []
+        content {
+          name  = authorized_networks.value.name
+          value = authorized_networks.value.value
+        }
+      }
     }
 
     # Backup Configuration - Manual for POC

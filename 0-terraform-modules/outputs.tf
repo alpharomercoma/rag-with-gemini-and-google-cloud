@@ -41,6 +41,11 @@ output "cloudsql_private_ip" {
   value       = var.enable_cloudsql ? google_sql_database_instance.postgres[0].private_ip_address : null
 }
 
+output "cloudsql_public_ip" {
+  description = "The public IP address of the Cloud SQL instance (if enabled)"
+  value       = var.enable_cloudsql && var.cloudsql_enable_public_ip ? google_sql_database_instance.postgres[0].public_ip_address : null
+}
+
 output "cloudsql_database_name" {
   description = "The name of the database in Cloud SQL"
   value       = var.enable_cloudsql ? google_sql_database.rag_database[0].name : null
@@ -59,7 +64,7 @@ output "cloudsql_user_password" {
 
 output "cloudsql_connection_string" {
   description = "PostgreSQL connection string for Cloud SQL (password redacted)"
-  value       = var.enable_cloudsql ? "postgresql://${google_sql_user.rag_user[0].name}:<PASSWORD>@${google_sql_database_instance.postgres[0].private_ip_address}:5432/${google_sql_database.rag_database[0].name}" : null
+  value       = var.enable_cloudsql ? "postgresql://${google_sql_user.rag_user[0].name}:<PASSWORD>@${var.cloudsql_enable_public_ip ? google_sql_database_instance.postgres[0].public_ip_address : google_sql_database_instance.postgres[0].private_ip_address}:5432/${google_sql_database.rag_database[0].name}" : null
 }
 
 # -----------------------------------------------------------------------------

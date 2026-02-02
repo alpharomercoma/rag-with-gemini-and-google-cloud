@@ -95,6 +95,12 @@ variable "cloudsql_user_password" {
   sensitive   = true
 }
 
+variable "cloudsql_enable_public_ip" {
+  description = "Whether to enable public IP for Cloud SQL"
+  type        = bool
+  default     = true
+}
+
 # -----------------------------------------------------------------------------
 # AlloyDB Configuration
 # -----------------------------------------------------------------------------

@@ -28,7 +28,7 @@ This module creates three vector storage solutions for comparison:
 │  │   PostgreSQL 17   │  │   PostgreSQL 16   │  │  Vector Search        │  │
 │  │   + pgvector      │  │   + pgvector      │  │                       │  │
 │  │                   │  │                   │  │  ┌─────────────────┐  │  │
-│  │   Private IP      │  │   Public IP       │  │  │ Index Endpoint  │  │  │
+│  │   Public IP       │  │   Public IP       │  │  │ Index Endpoint  │  │  │
 │  │   Enterprise Ed.  │  │   SSL Required    │  │  │ (Public)        │  │  │
 │  └───────────────────┘  └───────────────────┘  │  └─────────────────┘  │  │
 │                                                 │  ┌─────────────────┐  │  │
@@ -51,7 +51,7 @@ This module creates three vector storage solutions for comparison:
 | Database Version | PostgreSQL 17 |
 | Machine Type | db-custom-1-3840 (1 vCPU, 3.75 GB RAM) |
 | Storage | 10 GB SSD (auto-resize enabled) |
-| Connectivity | Private IP (Private Services Access) |
+| Connectivity | Public IP enabled (configurable), SSL recommended |
 | Backup | Manual (disabled for POC) |
 | Availability | Single zone |
 | Extensions | pgvector enabled |
@@ -187,6 +187,7 @@ cloudsql_database_version  = "POSTGRES_17"  # Or POSTGRES_16, POSTGRES_15, etc.
 cloudsql_tier              = "db-custom-2-7680"  # 2 vCPU, 7.5 GB RAM
 cloudsql_disk_size         = 50
 cloudsql_availability_type = "REGIONAL"  # For HA
+cloudsql_enable_public_ip  = true  # Set to false for private IP only
 ```
 
 ### Customize AlloyDB
@@ -215,11 +216,22 @@ vector_search_leaf_nodes_to_search_percent = 15
 
 ## Connecting to the Databases
 
-### Cloud SQL (Private IP)
+### Cloud SQL (Public IP)
 
-Cloud SQL uses Private IP, so you need to connect from within the VPC:
+Cloud SQL has public IP enabled with SSL recommended:
 
-**Option 1: Cloud SQL Auth Proxy (Recommended)**
+**Option 1: Direct Connection with Public IP**
+
+```bash
+# Get connection details
+PUBLIC_IP=$(terraform output -raw cloudsql_public_ip)
+PASSWORD=$(terraform output -raw cloudsql_user_password)
+
+# Connect with SSL (recommended)
+PGPASSWORD=$PASSWORD psql "host=$PUBLIC_IP port=5432 dbname=rag_embeddings user=rag_user sslmode=require"
+```
+
+**Option 2: Cloud SQL Auth Proxy (Alternative)**
 
 ```bash
 # Install the proxy
@@ -234,16 +246,6 @@ CONNECTION_NAME=$(terraform output -raw cloudsql_instance_connection_name)
 
 # Connect with psql (in another terminal)
 PGPASSWORD=$(terraform output -raw cloudsql_user_password) psql -h 127.0.0.1 -U rag_user -d rag_embeddings
-```
-
-**Option 2: From a GCE VM in the same VPC**
-
-```bash
-# SSH to a VM in the VPC
-gcloud compute ssh my-vm --zone=asia-southeast1-a
-
-# Connect directly using private IP
-PGPASSWORD=<password> psql -h <private-ip> -U rag_user -d rag_embeddings
 ```
 
 ### AlloyDB (Public IP)
